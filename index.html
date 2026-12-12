@@ -3,59 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LightCraft IR playground (unofficial)</title>
+  <title>LightCraft IR playground (retired)</title>
   <link rel="icon" href="data:,">
-  <meta name="description" content="LightCraft: open-source photo library and raw developer, running in your browser (WASM).">
   <style>
-    :root { color-scheme: dark; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1c1c1c; }
-    canvas#lightcraft_canvas { position: absolute; inset: 0 0 24px 0; width: 100%; height: calc(100% - 24px); display: block; }
-    #lightcraft_unofficial {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 24px; box-sizing: border-box;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      background: #222; color: #9a9a9a; font: 11px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
-      border-top: 1px solid #383838;
-    }
-    #lightcraft_unofficial a { color: #7ab0e8; text-decoration: none; }
-    #lightcraft_unofficial a:hover { text-decoration: underline; }
-    #lightcraft_loading {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      color: #b8b8b8; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; pointer-events: none;
-    }
-    #lightcraft_status { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; overflow: hidden; }
+    :root { color-scheme: light dark; --bg: #f6f6f4; --fg: #1d1d1b; --muted: #5f5f5a; --link: #1f5fbf; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #1c1c1c; --fg: #e8e8e4; --muted: #a3a39d; --link: #8ab4f8; } }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 640px; margin: 0 auto; padding: 48px 16px; }
+    h1 { font-size: 1.6em; line-height: 1.2; margin: 0 0 16px; }
+    a { color: var(--link); }
+    .muted { color: var(--muted); font-size: 0.92em; }
+    li { margin: 6px 0; }
   </style>
 </head>
 <body>
-  <canvas id="lightcraft_canvas"></canvas>
-  <div id="lightcraft_loading">Loading LightCraft…</div>
-  <div id="lightcraft_status" aria-live="polite"></div>
-  <div id="lightcraft_unofficial">
-    <span>Unofficial test build of LightCraft with the channel mixer from PR #3579. Photos stay in your browser.</span>
-    <a href="https://github.com/darthnut/lightcraft-ir-recipes" target="_blank" rel="noopener">Recipes &amp; samples: darthnut/lightcraft-ir-recipes</a>
-  </div>
-  <script type="module">
-    import init, { start, command } from "./lightcraft_web.js";
-    (async () => {
-      // The Chinese font is a separate file: embedding it would exceed the host's WASM size limit.
-      // Font-free development builds can still run, with the same missing-glyph warning as before.
-      const chineseFont = fetch("./lightcraft_zh_hans.otf")
-        .then(async response => response.ok ? new Uint8Array(await response.arrayBuffer()) : new Uint8Array())
-        .catch(() => new Uint8Array());
-      // Compile once; the render workers (worker.js) instantiate the same compiled module.
-      const [module, font] = await Promise.all([
-        WebAssembly.compileStreaming(fetch("./lightcraft_web_bg.wasm")),
-        chineseFont,
-      ]);
-      globalThis.lightcraftModule = module;
-      await init({ module_or_path: module });
-      // automation: `await lightcraft.command("library.info", "{}")` → JSON text
-      globalThis.lightcraft = { command };
-      start(font);
-    })().catch((e) => {
-      console.error(e);
-      const el = document.getElementById("lightcraft_loading");
-      if (el) el.textContent = "LightCraft failed to load: " + e;
-    });
-  </script>
+<main>
+  <h1>The IR playground is retired</h1>
+  <p>This page ran a test build of LightCraft with a Channel Mixer for infrared photos. That Channel Mixer is now part of
+  LightCraft: it was merged on 11 December 2026 in
+  <a href="https://github.com/storytold/lightcraft/pull/3579">storytold/lightcraft#3579</a>, with the eyedropper and
+  Swap Red and Blue.</p>
+  <p>To use it, get a <a href="https://github.com/storytold/lightcraft/releases">LightCraft nightly build</a> made after
+  that date, or the next release.</p>
+  <ul>
+    <li><strong>IR presets:</strong> <a href="https://github.com/darthnut/lightcraft-ir-presets">darthnut/lightcraft-ir-presets</a></li>
+    <li><strong>Known issue:</strong> on some IR-converted cameras, the presets come out differently from their
+      sample images, because LightCraft now renders those raws with less colour separation:
+      <a href="https://github.com/storytold/lightcraft/issues/5533">storytold/lightcraft#5533</a></li>
+  </ul>
+  <p>Thank you to everyone who tested it and shared their edits.</p>
+  <p class="muted">The sample raws stay here (CC BY-NC 4.0, see <a href="sample/LICENSE.txt">LICENSE</a>):
+  <a href="sample/DSC03220.ARW">DSC03220</a>, <a href="sample/DSC03341.ARW">DSC03341</a>,
+  <a href="sample/DSC03584.ARW">DSC03584</a>, <a href="sample/DSC03639.ARW">DSC03639</a>.</p>
+</main>
 </body>
 </html>
